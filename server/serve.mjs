@@ -3,6 +3,7 @@ import fsp from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { apiMiddleware } from './api.mjs'
+import { resolveInRoot } from './lib/static-path.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const DIST = path.join(here, '..', 'dist')
@@ -20,13 +21,6 @@ const TYPES = {
   '.woff2': 'font/woff2',
 }
 
-/** Resolve inside dist/ only — a request can never climb out with `..`. */
-function resolveInDist(pathname) {
-  const rel = decodeURIComponent(pathname).replace(/^\/+/, '')
-  const file = path.resolve(DIST, rel || 'index.html')
-  return file === DIST || file.startsWith(DIST + path.sep) ? file : null
-}
-
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost')
 
@@ -34,7 +28,7 @@ const server = http.createServer(async (req, res) => {
     return apiMiddleware(req, res, null)
   }
 
-  let file = resolveInDist(url.pathname)
+  let file = resolveInRoot(DIST, url.pathname)
   if (!file) {
     res.writeHead(403).end('Forbidden')
     return
