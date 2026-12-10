@@ -16,7 +16,7 @@ import opencode from '../server/harnesses/opencode.mjs'
 import { HARNESSES } from '../server/harnesses/index.mjs'
 import codex from '../server/harnesses/codex.mjs'
 import claudeCode from '../server/harnesses/claude-code.mjs'
-import { readTail, findExecutable } from '../server/lib/fsutil.mjs'
+import { readHead, readTail, jsonLines, num, findExecutable } from '../server/lib/fsutil.mjs'
 import { schemeOf } from '../server/lib/xdg.mjs'
 import { withEnv, withPlatform, fakeExecutable } from './support/env.mjs'
 
@@ -843,4 +843,23 @@ test('kilocode refuses untrusted refs and opens the repo folder in VS Code', asy
     delete process.env.KILO_DB
     await fsp.rm(home, { recursive: true, force: true })
   }
+})
+
+test('readHead drops the partial last line, and keeps a short file whole', async () => {
+  const f = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'head-')), 'x.jsonl')
+  await fsp.writeFile(f, 'first line\nsecond line\nthird line\n')
+  assert.equal(await readHead(f, 15), 'first line\n')
+  assert.equal(await readHead(f, 1000), 'first line\nsecond line\nthird line\n')
+})
+
+test('jsonLines skips partial, malformed and non-object lines', () => {
+  const text = '{"a":1}\n\nnot json\n[1]\n{"b":\n  {"c":3}  \n'
+  assert.deepEqual(jsonLines(text), [{ a: 1 }, { c: 3 }])
+})
+
+test('num coerces to a finite number or 0', () => {
+  assert.equal(num('12'), 12)
+  assert.equal(num(undefined), 0)
+  assert.equal(num(NaN), 0)
+  assert.equal(num(Infinity), 0)
 })
