@@ -8,11 +8,8 @@ import { bendPoint, withCurve } from '../core/curve.js'
 import { Props, CHECK_LEN, CHECK_EVERY, pickProp } from './props.js'
 import { projectHitPoint, bodyHitDistance } from './picking.js'
 import { helmetGeometry, visorGeometry, screenGeometry } from './model.js'
-<<<<<<< ours
 import { isErrandId } from '../game/errands.js'
-=======
 import { CARRY_LIFT, grab, carryTo, followCarry, release, homeRunFactor, isAirborne, startFall, fallStep, FLAIL_RATE, stepCarryPose } from './carry.js'
->>>>>>> theirs
 
 /**
  * Every astronaut in the colony, batched into a fixed set of instanced draw calls.

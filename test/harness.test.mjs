@@ -15,13 +15,8 @@ import opencode from '../server/harnesses/opencode.mjs'
 
 import { HARNESSES } from '../server/harnesses/index.mjs'
 import codex from '../server/harnesses/codex.mjs'
-<<<<<<< ours
-import claudeCode from '../server/harnesses/claude-code.mjs'
-import { readHead, readTail, jsonLines, num, findExecutable } from '../server/lib/fsutil.mjs'
-=======
 import claudeCode, { titleFromPrompt } from '../server/harnesses/claude-code.mjs'
 import { readHead, readTail, jsonLines, num, findExecutable } from '../server/lib/fsutil.mjs'
->>>>>>> theirs
 import { schemeOf } from '../server/lib/xdg.mjs'
 import { withEnv, withNoCli, withPlatform, fakeExecutable } from './support/env.mjs'
 
@@ -240,30 +235,17 @@ async function fakeClaudeWithErrands(errandRecords) {
  * left this scanning the real machine's threads there. The paths are read once, at import.
  */
 async function claudeWithErrands(home) {
-<<<<<<< ours
-  // os.homedir() reads USERPROFILE on Windows, HOME elsewhere
-  process.env.HOME = home
-  process.env.USERPROFILE = home
-  const mod = await import(`../server/harnesses/claude-code.mjs?${home}`)
-  return mod.default
-=======
   const env = {
     HOME: home,
     CLAUDE_CONFIG_DIR: path.join(home, '.claude'),
     BOT_CROSSING_CLAUDE_DESKTOP: path.join(home, 'no-desktop-app'),
   }
   return withEnv(env, async () => (await import(`../server/harnesses/claude-code.mjs?${home}`)).default)
->>>>>>> theirs
 }
 
 const midTurn = { type: 'assistant', message: { content: [{ type: 'tool_use' }], stop_reason: 'tool_use' } }
 
 test('a running subagent is reported with the brief it was given, however long that is', async () => {
-<<<<<<< ours
-  const realHome = process.env.HOME
-  const realProfile = process.env.USERPROFILE
-=======
->>>>>>> theirs
   // Longer than any head this could reasonably read at once: a brief that is truncated away
   // yields no task at all, because readHead drops the line it lands in the middle of.
   const brief = `repair the raster pipeline ${'x'.repeat(20 * 1024)}`
@@ -273,21 +255,10 @@ test('a running subagent is reported with the brief it was given, however long t
   assert.equal(thread.subagents?.length, 1)
   assert.equal(thread.subagents[0].id, 'agent-abc')
   assert.match(thread.subagents[0].task, /^repair the raster pipeline/)
-<<<<<<< ours
-  process.env.HOME = realHome
-  if (realProfile === undefined) delete process.env.USERPROFILE
-  else process.env.USERPROFILE = realProfile
-=======
->>>>>>> theirs
   await fsp.rm(home, { recursive: true, force: true })
 })
 
 test('a subagent that has handed its answer back is finished, however recently it wrote', async () => {
-<<<<<<< ours
-  const realHome = process.env.HOME
-  const realProfile = process.env.USERPROFILE
-=======
->>>>>>> theirs
   const home = await fakeClaudeWithErrands([
     { type: 'user', message: { content: 'summarise the diff' } },
     { type: 'assistant', message: { content: [{ type: 'text', text: 'here it is' }], stop_reason: 'end_turn' } },
@@ -295,12 +266,6 @@ test('a subagent that has handed its answer back is finished, however recently i
   const h = await claudeWithErrands(home)
   const [thread] = await h.scanThreads()
   assert.equal(thread.subagents, undefined, 'a finished errand is not an astronaut on the map')
-<<<<<<< ours
-  process.env.HOME = realHome
-  if (realProfile === undefined) delete process.env.USERPROFILE
-  else process.env.USERPROFILE = realProfile
-=======
->>>>>>> theirs
   await fsp.rm(home, { recursive: true, force: true })
 })
 
@@ -1090,7 +1055,6 @@ test('kilocode refuses untrusted refs and opens the repo folder in VS Code', asy
   }
 })
 
-<<<<<<< ours
 test('readHead drops the partial last line, and keeps a short file whole', async () => {
   const f = path.join(await fsp.mkdtemp(path.join(os.tmpdir(), 'head-')), 'x.jsonl')
   await fsp.writeFile(f, 'first line\nsecond line\nthird line\n')
@@ -1108,7 +1072,8 @@ test('num coerces to a finite number or 0', () => {
   assert.equal(num(undefined), 0)
   assert.equal(num(NaN), 0)
   assert.equal(num(Infinity), 0)
-=======
+})
+
 // ── a title is a line ─────────────────────────────────────────────────────────
 
 test('a scanned thread with no title of its own is named by the first line of its prompt', async () => {
@@ -1198,5 +1163,4 @@ test('a title written past the head of a long transcript is still found', async 
   const [thread] = await withEnv(env, () => h.scanThreads())
   assert.equal(thread.title, 'The late title')
   await fsp.rm(root, { recursive: true, force: true })
->>>>>>> theirs
 })

@@ -2,11 +2,8 @@ import { PRESETS, PLANETS_ORDER } from './hud-data.js'
 import { PLANETS } from '../world/planet.js'
 import { TIMES, systemTimeOfDay } from '../world/sky.js'
 import { STATUS_LABEL } from '../game/colony.js'
-<<<<<<< ours
 import { filterReopenCatalog } from '../game/reopen.js'
-=======
 import { searchThreads } from '../game/search.js'
->>>>>>> theirs
 import { FACE, FRAME_COLS, FRAME_ROWS } from '../agents/faces.js'
 import { PLOT_PALETTE, hashString } from '../world/plots.js'
 

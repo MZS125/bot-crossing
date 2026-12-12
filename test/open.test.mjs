@@ -33,15 +33,6 @@ test('asked for a terminal, present never opens the app instead', async () => {
   assert.match((await present({ ok: true, url: '', command: gone }, 'terminal')).error, /not on this machine/)
 })
 
-<<<<<<< ours
-test('asked for a terminal on Windows, openInTerminal routes to the Windows opener', async () => {
-  // present() would spawn a real window here, so go through the door it uses. A folder that does
-  // not exist stops the Windows opener before anything is spawned.
-  const cwd = path.join(os.tmpdir(), 'definitely-not-here-xyz')
-  const shown = await withPlatform('win32', () => openInTerminal([path.resolve('/bin/true')], cwd))
-  assert.equal(shown.ok, false)
-  assert.match(shown.error, /not a directory/)
-=======
 /**
  * PATH points at an empty folder, so neither Windows Terminal nor `cmd.exe` can be found and
  * nothing is started. With the machine's own PATH this used to open a real `cmd.exe` window on
@@ -59,7 +50,6 @@ test('asked for a terminal on Windows with none to be found, present names what 
   } finally {
     await fsp.rm(empty, { recursive: true, force: true })
   }
->>>>>>> theirs
 })
 
 test("an adapter's own refusal passes through whatever the page asked for", async () => {
