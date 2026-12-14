@@ -38,7 +38,9 @@ export function disambiguateProjects(threads) {
   // folding its first character would be wrong.
   const canonical = (p) => {
     const s = dropLongPrefix(p)
-    return /^[A-Za-z]:[\\/]/.test(s) ? s[0].toLowerCase() + s.slice(1) : s
+    const folded = /^[A-Za-z]:[\\/]/.test(s) ? s[0].toLowerCase() + s.slice(1).replace(/\\/g, '/') : s
+    // A trailing separator names the same folder; counted apart it renames a plot with no collision.
+    return folded.replace(/(?<=.)[\\/]+$/, '')
   }
 
   const pathsByName = new Map()

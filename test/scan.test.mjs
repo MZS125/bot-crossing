@@ -145,3 +145,8 @@ test('a submodule, a plain checkout and an adapter-placed worktree are all left 
     await fsp.rm(root, { recursive: true, force: true })
   }
 })
+
+test('un séparateur final ou un mélange de séparateurs ne fait pas un faux doublon', () => {
+  assert.deepEqual(names([thread('a', 'foo', '/a/foo'), thread('b', 'foo', '/a/foo/')]), ['foo', 'foo'])
+  assert.deepEqual(names([thread('a', 'foo', String.raw`C:\a\foo`), thread('b', 'foo', 'C:/a/foo')]), ['foo', 'foo'])
+})
