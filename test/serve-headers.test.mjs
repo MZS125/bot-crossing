@@ -66,3 +66,13 @@ test('a refusal and a miss carry the same headers as a hit', async () => {
     assert.ok(climb.headers.get('content-security-policy'))
   })
 })
+
+test('a malformed percent-escape in the path answers 400 and does not kill the server', async () => {
+  await withServe(async (get) => {
+    const bad = await get('/%E0%A4%A')
+    assert.equal(bad.status, 400)
+    assert.equal(bad.headers.get('x-content-type-options'), 'nosniff')
+    const after = await get('/')
+    assert.ok([200, 404].includes(after.status), 'the server is still up')
+  })
+})
