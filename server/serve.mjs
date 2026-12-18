@@ -57,7 +57,13 @@ const TYPES = {
 
 /** Resolve inside dist/ only — a request can never climb out with `..`. */
 function resolveInDist(pathname) {
-  const rel = decodeURIComponent(pathname).replace(/^\/+/, '')
+  let decoded
+  try {
+    decoded = decodeURIComponent(pathname)
+  } catch {
+    return null // malformed %-escape: refuse, never throw out of the async handler
+  }
+  const rel = decoded.replace(/^\/+/, '')
   const file = path.resolve(DIST, rel || 'index.html')
   return file === DIST || file.startsWith(DIST + path.sep) ? file : null
 }
